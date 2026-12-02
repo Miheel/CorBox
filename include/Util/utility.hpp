@@ -66,6 +66,30 @@ namespace cor
 	}
 
 	template <class T = void>
+	struct Less
+	{
+		bool operator()(const T& lhs, const T& rhs) {
+			return lhs < rhs;
+		}
+	};
+
+	template <class T = void>
+	struct Less
+	{
+		bool operator()(const T& lhs, const T& rhs) {
+			return lhs > rhs;
+		}
+	};
+
+	template <class T = void>
+	struct Equal
+	{
+		bool operator()(const T& lhs, const T& rhs) {
+			return lhs == rhs;
+		}
+	};
+
+	template <class T = void>
 	struct Plus
 	{
 		T operator()(const T &a, const T &b) const
