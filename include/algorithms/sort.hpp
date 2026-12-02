@@ -29,6 +29,24 @@ namespace cor
 		}
 	}
 
+	template <typename Iter>
+	void selectionSort(Iter first, Iter last)
+	{
+		for (auto It = first; It != last; It++)
+		{
+			int min = *It;
+			auto Jt = ++It;
+			for (; Jt != last; Jt++)
+			{
+				if (min < *Jt)
+				{
+					min = *Jt;
+				}
+			}
+			cor::swap(min, *Jt);
+		}
+	}
+
 	template <class Iter>
 	void merg(Iter first, Iter mid, Iter last)
 	{
