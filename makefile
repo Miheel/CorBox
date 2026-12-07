@@ -2,13 +2,17 @@
 BIN = bin
 LIB = lib
 BUILD = build
+TEST = tests
 SRC = src
 INCLUDE = include
 
 SRC_DIRS = $(shell find $(SRC) -type d)
 INCL_DIRS = $(shell find $(INCLUDE) -type d)
+TEST_DIRS = $(shell find $(TEST) -type d)
 DEP_DIR = $(BIN)/dep
 OBJ_DIR = $(BIN)/objs
+TEST_DEP_DIR = $(BIN)/test_dep
+TEST_OBJ_DIR = $(BIN)/test_objs
 
 SRC_SUBDIRS = $(filter-out $(SRC),$(SRC_DIRS))
 OBJ_MIRROR_DIRS = $(patsubst $(SRC)/%,$(OBJ_DIR)/%/,$(SRC_SUBDIRS))
@@ -21,15 +25,23 @@ INCL =  $(addprefix -I,$(addsuffix / ,$(INCL_DIRS)))
 
 # Executable
 EXE = CorBox.exe
+TEST_EXE = tests.exe
 
 # Project structure
-PROJECT_STRUCTURE = $(BIN)/. $(BUILD)/. $(OBJ_DIR)/. $(DEP_DIR)/. $(SRC)/. $(INCLUDE)/.
+PROJECT_STRUCTURE = $(BIN)/. $(BUILD)/. $(OBJ_DIR)/. $(DEP_DIR)/. $(SRC)/. $(INCLUDE)/. $(TEST)/.
 
 # Files
 SRC_FILES = $(strip $(foreach dir,$(SRC_DIRS), $(wildcard $(dir)/*.cpp)))
 HEADER_FILES = $(strip $(foreach dir,$(INCL_DIRS), $(wildcard $(dir)/*.hpp)))
+TEST_SRC_FILES = $(strip $(foreach dir,$(TEST_DIRS), $(wildcard $(dir)/*.cpp)))
+TEST_FILES = $(filter-out $(SRC)/Source.cpp, $(SRC_FILES))
 OBJ_FILES = $(patsubst $(SRC)/%.cpp,$(OBJ_DIR)/%.o,$(SRC_FILES))
 DEP_FILES = $(OBJ_FILES:$(OBJ_DIR)/%.o=$(DEP_DIR)/%.d)
+
+TEST_BUILD_FILES = $(TEST_SRC_FILES) $(TEST_FILES)
+
+TEST_OBJ_FILES = $(patsubst %.cpp,$(TEST_OBJ_DIR)/%.o,$(TEST_BUILD_FILES))
+TEST_DEP_FILES = $(TEST_OBJ_FILES:$(TEST_OBJ_DIR)/%.o=$(TEST_DEP_DIR)/%.d)
 
 # Compiler and flags
 CXX = g++ 
@@ -74,7 +86,7 @@ LDLIBS =
 LIB_C = -shared -Wl,-soname,libmean.so.1 -o libmean.so.1.0.1  calc_mean.o
 
 # Targets
-.PHONY: all debug release run clean project mirror exe objs help show install lib
+.PHONY: all debug release tests run-test run clean project mirror exe objs help show install lib
 
 all: exe
 
@@ -84,6 +96,9 @@ debug: exe
 ##release: CXXFLAGS += $(RELEASE_FLAGS)
 release: exe
 
+run-test: tests
+	./$(BUILD)/$(TEST_EXE)
+
 ##Running the program
 ##----------------------------------------------------------
 run: exe
@@ -92,7 +107,7 @@ run: exe
 ##Clean up the executable and object files
 ##----------------------------------------------------------
 clean:
-	rm -rf $(OBJ_DIR)/* $(DEP_DIR)/* $(BUILD)/$(EXE)
+	rm -rf $(OBJ_DIR)/* $(DEP_DIR)/* $(TEST_OBJ_DIR)/* $(TEST_DEP_DIR)/* $(BUILD)/$(EXE) $(BUILD)/$(TEST_EXE)
 
 ##Generating base directory structure for project
 ##and main file
@@ -114,9 +129,15 @@ $(OBJ_DIR)/%.o: $(SRC)/%.cpp
 
 -include $(DEP_FILES)
 
+$(TEST_OBJ_DIR)/%.o: %.cpp 
+	@mkdir -p $(dir $@) $(TEST_DEP_DIR)/$(dir $*)
+	$(COMPILE) -MF $(TEST_DEP_DIR)/$*.d $< -o $@
+
+-include $(TEST_DEP_FILES)
+
 ##Rule for creating folder structure in bin/dep and bin/objs folders to mirror that of the src folder.
 ##----------------------------------------------------------
-mirror: $(DEP_MIRROR_DIRS) $(OBJ_MIRROR_DIRS)
+mirror: $(DEP_MIRROR_DIRS) $(OBJ_MIRROR_DIRS) $(TEST_DEP_MIRROR_DIRS) $(TEST_OBJ_MIRROR_DIRS)
 
 $(DEP_MIRROR_DIRS):
 	@mkdir -p $@
@@ -124,11 +145,22 @@ $(DEP_MIRROR_DIRS):
 $(OBJ_MIRROR_DIRS):
 	@mkdir -p $@
 
+$(TEST_DEP_MIRROR_DIRS):
+	@mkdir -p $@
+
+$(TEST_OBJ_MIRROR_DIRS):
+	@mkdir -p $@
+
 ##Rule for generating the executable.
 ##----------------------------------------------------------
 exe: objs $(BUILD)/$(EXE) 
 $(BUILD)/$(EXE): $(OBJ_FILES) | $(BUILD)/.
 	$(LINK) $(OBJ_FILES) $(LDLIBS) -o $@
+
+tests: $(BUILD)/$(TEST_EXE)
+$(BUILD)/$(TEST_EXE): $(TEST_OBJ_FILES) | $(BUILD)/.
+	$(LINK) $(TEST_OBJ_FILES) $(LDLIBS) -o $@
+	
 
 help:
 	@echo "================= Commands ================="
@@ -160,6 +192,10 @@ show:
 	@echo "Include dirs:       $(INCL)"
 	@echo "Object dirs:        $(OBJ_MIRROR_DIRS)"
 	@echo "Dependency dirs:    $(DEP_MIRROR_DIRS)"
+	@echo "Test src dirs:      $(TEST_DIRS)"
+	@echo "Test src:           $(wordlist 1, 5, $(TEST_SRC_FILES))..."
+	@echo "Test obj:           $(wordlist 1, 5, $(TEST_OBJ_FILES))..."
+	@echo "Test dep:           $(wordlist 1, 5, $(TEST_DEP_FILES))..."
 	@echo "Compiler:           $(CXX)"
 	@echo "Lang standard:      $(LANG_STD)"
 	@echo "Error flags:        $(WARNFLAGS)" 
