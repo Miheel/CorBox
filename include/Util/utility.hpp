@@ -74,7 +74,7 @@ namespace cor
 	};
 
 	template <class T = void>
-	struct Less
+	struct Greater
 	{
 		bool operator()(const T& lhs, const T& rhs) {
 			return lhs > rhs;

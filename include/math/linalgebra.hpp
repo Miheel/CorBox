@@ -5,6 +5,7 @@
 #include <assert.hpp>
 #include <iostream>
 #include <types.hpp>
+#include <cmath>
 
 namespace cor
 {
