@@ -7,6 +7,8 @@
 #else
 #include <time.h>
 #endif // _WIN32
+#include <string>
+#include <iostream>
 
 namespace cor::time
 {
@@ -113,16 +115,24 @@ namespace cor::time
 	using MicroTimer = OwnTimer<long long, cor::time::microsec>;
 	using MilliTimer = OwnTimer<long long, cor::time::millisec>;
 
-	void sleep_for(long long duration)
+	class TimeGuard
 	{
-		MilliTimer timer;
-		timer.start();
-		while (timer.elapsedTime() < duration)
-		{
-			// busy wait
-			timer.stop();
+	public:
+		TimeGuard(std::string label): label(label) {
+			timer.start();
 		}
-	}
+		~TimeGuard() {
+			timer.stop();
+			std::cout << "Benchmark " << label << ". Elapsed time : " << timer.elapsedTime() << "ms\n";
+		}
+
+	private:
+		OwnTimer<> timer;
+		std::string label;
+	};
+
+	void sleep_for(long long duration);
+
 
 } // !namespace cor::time
 
