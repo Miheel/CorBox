@@ -7,6 +7,7 @@
 #include <initializer_list>
 #include <iostream>
 #include "types.hpp"
+#include <algorithms.hpp>
 
 namespace cor
 {
@@ -21,6 +22,14 @@ namespace cor
 			: buffer(size), currentSize(size)
 		{
 		}
+		constexpr Array(cor::usize size, const T &val)
+			: Array(size)
+		{
+			for (usize i = 0; i < size; i++)
+			{
+				this->buffer[i] = val;
+			}
+		}
 		constexpr Array(const T *source, cor::usize size)
 			: buffer(source, size), currentSize(size)
 		{
@@ -28,14 +37,6 @@ namespace cor
 		constexpr Array(const T *first, const T *last)
 			: Array(first, last - first)
 		{
-		}
-		constexpr Array(usize size, const T &val)
-			: Array(size)
-		{
-			for (usize i = 0; i < size; i++)
-			{
-				this->buffer[i] = val;
-			}
 		}
 		constexpr Array(const Array &rhs) // copy constructor
 			: Array(rhs.data(), rhs.size())
@@ -69,6 +70,12 @@ namespace cor
 
 		constexpr T &at(cor::usize index) { return buffer[index]; }
 		constexpr const T &at(cor::usize index) const { return buffer[index]; }
+
+		T& back() { return *(end() - 1); }
+		const T& back() const { return *(end() - 1); }
+
+		T& front() { return *begin(); }
+		const T& front() const { return *begin(); }
 
 		constexpr T *data() { return buffer.data(); }
 		constexpr const T *data() const { return buffer.data(); }
@@ -118,19 +125,29 @@ namespace cor
 			buffer[currentSize++] = cor::isMovable(value);
 		}
 		constexpr void popBack() { --currentSize; }
-		constexpr void resize(cor::usize newSize)
+
+		void resize(cor::usize newSize)
 		{
-			Array newArr(newSize);
+			resize(newSize, T{});
+		}
 
-			auto count = newSize < this->size() ? newSize : this->size();
-
-			for (usize i = 0; i < count; i++)
+		void resize(cor::usize newSize, const T& value) 
+		{
+			if (newSize > capacity())
 			{
-				newArr[i] = cor::isMovable(buffer[i]);
+				reserve(newSize);
 			}
 
-			this->swap(newArr);
+			if (newSize > currentSize)
+			{
+				for (size_t i = currentSize; i < newSize; i++)
+				{
+					buffer[i] = value;
+				}
+			}
+			currentSize = newSize;
 		}
+
 
 		// Iterators
 		constexpr const T *begin() const { return buffer.begin(); }
@@ -160,23 +177,15 @@ namespace cor
 		}
 
 	private:
-		constexpr void expand()
-		{
-			cor::usize newSize = static_cast<cor::usize>(this->capacity() * 1.5);
-			if (this->capacity() == 0)
-			{
-				newSize = 1;
-			}
-			else if (this->capacity() == 1)
-			{
-				newSize++;
-			}
-
-			realoc(newSize);
-		}
 		constexpr void realoc(cor::usize newSize)
 		{
-			Buffer<T> newBuffer(newSize);
+			cor::usize newCapacity = newSize;
+			if (newSize == 0)
+			{
+				newCapacity = 1;
+			}
+			
+			Buffer<T> newBuffer(newCapacity);
 			for (usize i = 0; i < currentSize; i++)
 			{
 				newBuffer[i] = buffer[i];
@@ -184,6 +193,17 @@ namespace cor
 			buffer.swap(newBuffer);
 		}
 
+		void expand()
+		{
+			cor::usize newCapacity = capacity();
+			if (capacity() == 0)
+			{
+				newCapacity = 1;
+			}
+			newCapacity = newCapacity << 2;
+
+			reserve(newCapacity);
+		}
 		Buffer<T> buffer;
 		cor::usize currentSize = 0;
 	};
