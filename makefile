@@ -66,11 +66,11 @@ CXXFLAGS = $(LANG_STD) $(WARNFLAGS)
 ##Linker flags
 LDFLAGS =
 
-ifneq (,$(filter release,$(MAKECMDGOALS)))
+ifneq (,$(filter release rel-test,$(MAKECMDGOALS)))
 	CXXFLAGS += $(RELEASE_FLAGS)
 	LDFLAGS += $(RELEASE_LDFLAGS)
 endif
-ifneq (,$(filter debug,$(MAKECMDGOALS)))
+ifneq (,$(filter debug dbg-test,$(MAKECMDGOALS)))
 	CXXFLAGS += $(DBG_FLAGS)
 	LDFLAGS += $(DEBUG_LDFLAGS)
 endif
@@ -86,7 +86,7 @@ LDLIBS =
 LIB_C = -shared -Wl,-soname,libmean.so.1 -o libmean.so.1.0.1  calc_mean.o
 
 # Targets
-.PHONY: all debug release tests run-test run clean project mirror exe objs help show install lib
+.PHONY: all debug release dbg-test rel-test run-test run clean project mirror exe tests objs help show install lib
 
 all: exe
 
@@ -95,6 +95,12 @@ debug: exe
 
 ##release: CXXFLAGS += $(RELEASE_FLAGS)
 release: exe
+
+##debug: CXXFLAGS += $(DBG_FLAGS)
+dbg-test: tests
+
+##release: CXXFLAGS += $(RELEASE_FLAGS)
+rel-test: tests
 
 run-test: tests
 	./$(BUILD)/$(TEST_EXE)
