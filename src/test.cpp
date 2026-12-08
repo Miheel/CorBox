@@ -8,6 +8,17 @@ std::string Test::to_string(const Report& report)
 		"Failed on cond: " + std::string(report.expr) + "\n";
 }
 
+cor::usize Test::nrOfReports()
+{
+	return reports.size();
+}
+
+Test::Registry& Test::getRegistry()
+{
+	static Registry reg;
+	return reg;
+}
+
 void Test::check(bool cond, const char* file, unsigned int line, const char* func, const char* expr)
 {
 	if (!cond)
@@ -18,8 +29,14 @@ void Test::check(bool cond, const char* file, unsigned int line, const char* fun
 
 void Test::failReport()
 {
-	for (auto& e : reports)
+	if (!reports.empty())
 	{
-		std::cout << to_string(e);
+		for (auto& e : reports)
+		{
+			std::cout << to_string(e);
+		}
+	}
+	else {
+		std::cout << "\nAll tests cleared!!!!!\n";
 	}
 }
