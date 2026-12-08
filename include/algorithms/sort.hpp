@@ -14,14 +14,14 @@ namespace cor
 	{
 	}
 
-	template <class Iter>
-	void insertionSort(Iter first, Iter last)
+	template <class Iter, typename Comp = cor::Less<int>>
+	void insertionSort(Iter first, Iter last, Comp comp = Comp())
 	{
 		for (auto it = first + 1; it != last; it++)
 		{
 			auto val = *it;
 			auto jt = it;
-			for (; (jt != first) && (*(jt - 1) > val); jt--)
+			for (; (jt != first) && comp(val, *(jt - 1)); jt--)
 			{
 				*jt = *(jt - 1);
 			}
@@ -102,26 +102,59 @@ namespace cor
 		}
 	}
 
-	template <typename RandomIt>
-	RandomIt medianOfThree(RandomIt first, RandomIt last)
+	template <typename RandomIt, typename Comp = cor::Less<int>>
+	RandomIt medianOfThree(RandomIt first, RandomIt last, Comp comp = Comp())
 	{
 		auto mid = first + (cor::distance(first, last) / 2);
 
-		if (*first > *last)
+		if (comp(*last, *first))
 			cor::iterSwap(first, last);
 
-		if (*first > *mid)
+		if (comp(*mid, *first))
 			cor::iterSwap(first, mid);
 
-		if (*mid > *last)
+		if (comp(*last, *mid))
 			cor::iterSwap(mid, last);
 
 		cor::iterSwap(mid, last);
 		return last;
 	}
 
-	template <typename ForwIt, typename Comp>
-	ForwIt lomutoPartition(ForwIt first, ForwIt last, Comp comp)
+	template <typename RandIt, typename P, typename Comp = Less<int>>
+	RandIt simplePartition(RandIt first, RandIt last, const P pivot, Comp comp = Comp())
+	{
+		using Value = typename std::iterator_traits<RandIt>::value_type;
+		cor::Array<Value> tmp;
+
+		for (auto it = first; it != last; it++)
+		{
+			if (comp(*it, pivot))
+			{
+				tmp.pushBack(*it);
+			}
+		}
+
+		auto middle = first + tmp.size();
+
+		for (auto it = first; it != last; it++)
+		{
+			if (!comp(*it, pivot))
+			{
+				tmp.pushBack(*it);
+			}
+		}
+
+		cor::usize i = 0;
+		for (auto it = first; it != last; it++)
+		{
+			*it = tmp[i++];
+		}
+
+		return middle;
+	}
+
+	template <typename RandIt, typename Comp = cor::Less<int>>
+	RandIt lomutoPartition(RandIt first, RandIt last, Comp comp)
 	{
 		if (first == last)
 			return first;
@@ -130,9 +163,9 @@ namespace cor
 		// auto pivot = (last += -1);
 		auto pivot = --last;
 		auto low = first;
-		for (auto next = first; next <= pivot; next++)
+		for (auto next = first; next != pivot; next++)
 		{
-			if (comp(*next))
+			if (comp(*next, *pivot))
 			{
 				cor::iterSwap(low, next);
 				++low;
@@ -142,34 +175,120 @@ namespace cor
 		return low;
 	}
 
-	template <typename RandIt>
-	void quickSort(RandIt first, RandIt last)
+	template <typename RandIt, typename Comp = cor::Less<int>>
+	void quickSort(RandIt first, RandIt last, Comp comp = Comp())
+	{
+		if (first < last)
+		{
+			auto middle = lomutoPartition(first, last, comp);
+			quickSort(first, cor::prev(middle), comp);
+			quickSort(cor::next(middle), last, comp);
+		}
+	}
+
+	template <typename RandIt, typename Comp = cor::Less<int>>
+	void quickSortLomuto(RandIt first, RandIt last, Comp comp = Comp())
 	{
 		auto low = first;
 		auto high = last;
 		while (low < high)
-		// while (ISORT_MAX < (high - low))
 		{
-			// auto pivot = *cor::prev(high);
-			auto pivot = *medianOfThree(low, cor::prev(high));
-			auto middle = lomutoPartition(low, high, [pivot](const auto &it)
-										  { return it < pivot; });
+			medianOfThree(low, cor::prev(high), comp);
+			auto middle = lomutoPartition(low, high, comp);
 
 			// sort only the smaller of the partiotions first
 			// tail recurtion auxillary space gose from O(n) to O(logn) in worst case
 
-			if (cor::distance(low, middle) < cor::distance(middle, high))
+			if (cor::distance(low, middle) < cor::distance(cor::next(middle), high))
 			{
-				quickSort(low, middle);
-				low = middle + 1;
+				quickSortLomuto(low, middle, comp);
+				low = cor::next(middle);
 			}
 			else
 			{
-				quickSort(cor::next(middle), high);
+				quickSortLomuto(cor::next(middle), high, comp);
 				high = middle;
 			}
 		}
-		// insertionSort(first, last);
+	}
+
+	template <typename RandIt, typename Comp = cor::Less<int>>
+	void quickInsertSort(RandIt first, RandIt last, Comp comp = Comp())
+	{
+		auto low = first;
+		auto high = last;
+		while (low < high)
+		{
+			if ((high - low) <= ISORT_MAX)
+			{
+				insertionSort(low, high, comp);
+				return;
+			}
+			else
+			{
+				medianOfThree(low, cor::prev(high));
+				auto middle = lomutoPartition(low, high, comp);
+
+				if (cor::distance(low, middle) < cor::distance(cor::next(middle), high))
+				{
+					quickInsertSort(low, middle, comp);
+					low = cor::next(middle);
+				}
+				else
+				{
+					quickInsertSort(cor::next(middle), high, comp);
+					high = middle;
+				}
+			}
+		}
+	}
+
+	template <typename RandIt, typename Comp = cor::Less<int>>
+	void introSort_impl(RandIt first, RandIt last, cor::usize depth, Comp comp = Comp())
+	{
+		auto low = first;
+		auto high = last;
+		while (low < high)
+		{
+			if ((high - low) <= ISORT_MAX)
+			{
+				insertionSort(low, high);
+				break;
+			}
+			else if(depth == 0)//maxdeapths == 0)
+			{
+				//heapsort
+				return;
+			}
+			depth--;
+			
+			// auto pivot = *cor::prev(high);
+			medianOfThree(low, cor::prev(high));
+			auto middle = lomutoPartition(low, high, comp);
+
+			// sort only the smaller of the partiotions first
+			// tail recurtion auxillary space gose from O(n) to O(logn) in worst case
+
+			if (cor::distance(low, middle) < cor::distance(cor::next(middle), high))
+			{
+				introSort_impl(low, middle, depth, comp);
+				low = cor::next(middle);
+			}
+			else
+			{
+				introSort_impl(cor::next(middle), high, depth, comp);
+				high = middle;
+			}
+		}
+	}
+
+	template <typename RandIt>
+	void introSort(RandIt first, RandIt last)
+	{
+		cor::usize maxdepth = std::floor(std::log2(cor::distance(first, last))) * 2;
+
+		introSort_impl(first, last, maxdepth);
+
 	}
 } // !namespace cor
 
