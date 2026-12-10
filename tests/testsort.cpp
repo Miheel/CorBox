@@ -15,29 +15,26 @@ CASE("quicksort:PivotLast") {
 		cor::quickSort(arr.begin(), arr.end());
 	}
 
-	int i = 1;
-	for (auto& e : arr)
+	for (int i = 1; i < arr.size(); i++)
 	{
-		REQUIRE(e = i++);
+		REQUIRE(arr[i - 1] <= arr[i]);
 		//std::cout << e << ",";
 	}
-
 }
 
 CASE("quicksort:LomutoMedianThree") {
 	cor::Array<int> arr(DATA);
 	std::generate(arr.begin(), arr.end(), cor::Random());
+
 	BENCHMARK("quickSortLomuto", 1) {
 		cor::quickSortLomuto(arr.begin(), arr.end());
 	}
-	
-	int i = 1;
-	for (auto& e : arr)
+
+	for (int i = 1; i < arr.size(); i++)
 	{
-		REQUIRE(e = i++);
+		REQUIRE(arr[i - 1] <= arr[i]);
 		//std::cout << e << ",";
 	}
-
 }
 
 CASE("quicksort:insert hybrid") {
@@ -48,13 +45,11 @@ CASE("quicksort:insert hybrid") {
 		cor::quickInsertSort(arr.begin(), arr.end());
 	}
 	
-	int i = 1;
-	for (auto& e : arr)
+	for (int i = 1; i < arr.size(); i++)
 	{
-		REQUIRE(e = i++);
+		REQUIRE(arr[i - 1] <= arr[i]);
 		//std::cout << e << ",";
 	}
-
 }
 
 CASE("instroSort") {
@@ -65,11 +60,9 @@ CASE("instroSort") {
 		cor::introSort(arr.begin(), arr.end());
 	}
 
-	int i = 1;
-	for (auto& e : arr)
+	for (int i = 1; i < arr.size(); i++)
 	{
-		REQUIRE(e = i++);
+		REQUIRE(arr[i - 1] <= arr[i]);
 		//std::cout << e << ",";
 	}
-
 }

@@ -1,7 +1,6 @@
 #ifndef SORT_HPP
 #define SORT_HPP
 
-#include <cmath>
 #include "utility.hpp"
 #include "iter.hpp"
 
@@ -29,8 +28,8 @@ namespace cor
 		}
 	}
 
-	template <typename Iter>
-	void selectionSort(Iter first, Iter last)
+	template <typename Iter, typename Comp = cor::Less<int>>
+	void selectionSort(Iter first, Iter last, Comp comp = Comp())
 	{
 		for (auto It = first; It != last; It++)
 		{
@@ -38,7 +37,7 @@ namespace cor
 			auto Jt = ++It;
 			for (; Jt != last; Jt++)
 			{
-				if (min < *Jt)
+				if (comp(min, *Jt))
 				{
 					min = *Jt;
 				}
@@ -159,9 +158,7 @@ namespace cor
 		if (first == last)
 			return first;
 
-		// auto pivot = std::prev(last);
-		// auto pivot = (last += -1);
-		auto pivot = --last;
+		auto pivot = last - 1;
 		auto low = first;
 		for (auto next = first; next != pivot; next++)
 		{
@@ -181,7 +178,7 @@ namespace cor
 		if (first < last)
 		{
 			auto middle = lomutoPartition(first, last, comp);
-			quickSort(first, cor::prev(middle), comp);
+			quickSort(first, middle, comp);
 			quickSort(cor::next(middle), last, comp);
 		}
 	}
@@ -255,7 +252,7 @@ namespace cor
 				insertionSort(low, high);
 				break;
 			}
-			else if(depth == 0)//maxdeapths == 0)
+			else if(depth == 0)
 			{
 				//heapsort
 				return;
