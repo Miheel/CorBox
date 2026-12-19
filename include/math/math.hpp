@@ -6,12 +6,14 @@
 #include "types.hpp"
 #include "utility.hpp"
 #include <map>
-#include <tuple>
 
 namespace cor
 {
 
 	constexpr double PI = 3.14159265358979323846;
+	constexpr double HALF_PI = PI / 2;
+	constexpr double TWO_PI = PI * 2;
+	constexpr double e = 2.718281828459045235360287471352;
 
 	template <typename T>
 	constexpr T abs(T value)
@@ -25,22 +27,42 @@ namespace cor
 		return num < 0 ? -1 : 1;
 	}
 
+	int eveness(cor::i64 num);
+
 	template <typename T>
-	T pow(T base, usize exponent)
+	T pow(T base, cor::i64 exponent)
 	{
 		T product = 1;
-		if (exponent == 2)
+		if (base == 0)
+		{
+			return 0;
+		}
+		if (base == -1)
+		{
+			return cor::eveness(exponent) == 1 ? 1 : -1;
+		}
+		if (exponent == 0 || base == 1)
+		{
+			product = 1;
+		}
+		else if (exponent == 1)
+		{
+			product = base;
+		}
+		else if (exponent == 2)
 		{
 			product = base * base;
 		}
 		else
 		{
-			for (cor::usize i = 1; i <= exponent; i++)
+			cor::usize abs_exp = cor::abs(exponent);
+			for (cor::usize i = 1; i <= abs_exp; i++)
 			{
 				product *= base;
 			}
 		}
-		return product;
+
+		return cor::sign(exponent) == 1 ? product : 1 / product;
 	}
 
 
@@ -58,7 +80,7 @@ namespace cor
 		return static_cast<double>((nums * ...));
 	}
 
-	template <typename InputIt, typename OP = cor::Plus<double>>
+	template <typename InputIt, typename OP = cor::Plus<int>>
 	auto acumulate(InputIt first, InputIt last, OP const op = OP())
 	{
 		auto acc = *first;
@@ -120,6 +142,8 @@ namespace cor
 	usize factorial(usize n);
 
 	usize semifactorial(usize n);
+
+	cor::usize factorialAprox(cor::usize n);
 
 	int toDeci(cor::String nr, cor::usize from_b);
 

@@ -10,6 +10,11 @@
 #include <types.hpp>
 #include <utility.hpp>
 
+int cor::eveness(cor::i64 num)
+{
+	return num % 2 == 0 ? 1 : -1;
+}
+
 double cor::sqrt(double num)
 {
 	assert(cor::sign(num) == 1);
@@ -17,7 +22,7 @@ double cor::sqrt(double num)
 	while (true)
 	{
 		newestimate = 0.5 * (estimate + (num / estimate));
-		if (std::abs(estimate - newestimate) < 1e-9)
+		if (std::abs(estimate - newestimate) < 1e-12)
 		{
 			break;
 		}
@@ -26,12 +31,12 @@ double cor::sqrt(double num)
 	return estimate;
 }
 
-cor::Array<cor::usize> cor::factorization(usize n)
+cor::Array<cor::usize> cor::factorization(cor::usize n)
 {
 	cor::Array<cor::usize> factor_list;
-	size_t p = static_cast<size_t>(std::sqrt(n));
+	cor::usize p = static_cast<cor::usize>(std::sqrt(n));
 
-	for (size_t i = 2; i <= p; i++)
+	for (cor::usize i = 2; i <= p; i++)
 	{
 		while (n % i == 0)
 		{
@@ -39,7 +44,7 @@ cor::Array<cor::usize> cor::factorization(usize n)
 			n = n / i;
 		}
 	}
-	if (factor_list.empty())
+	if (n > 1)
 	{
 		factor_list.pushBack(n);
 	}
@@ -62,7 +67,7 @@ std::map<cor::usize, cor::usize> cor::primefactorization(cor::usize n)
 		n = n / 2;
 	}
 
-	for (cor::usize i = 3; i <= sqrt(n); i++)
+	for (cor::usize i = 3; i <= static_cast<cor::usize>(cor::sqrt(n)); i++)
 	{
 		while (n % i == 0)
 		{
@@ -217,6 +222,13 @@ cor::usize cor::semifactorial(cor::usize n)
 		product *= i;
 	}
 	return product;
+}
+
+cor::usize cor::factorialAprox(cor::usize n)
+{
+	double aprox = std::sqrt(2 * cor::PI * n) * std::pow((n / cor::e), n);
+	double corectFactor = 1.0 + (1.0 / (12 * n));
+	return static_cast<cor::usize>(aprox * corectFactor);
 }
 
 int cor::toDeci(cor::String nr, cor::usize from_b)
