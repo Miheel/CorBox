@@ -30,6 +30,8 @@ namespace cor
 	cor::Mat4 rotationMat4(double radians, double x, double y, double z);
 	cor::Mat4 rotationMat4(double radians, const cor::Vector<double, 3>& vec);
 	cor::Mat4 shearMat4(pair shx, pair shy, pair shz);
+	cor::Mat4 reflectMat4(double nx, double ny, double nz, double px, double py, double pz);
+	cor::Mat4 reflectMat4(const cor::Vector<double, 3>& norm, const cor::Vector<double, 3>& point);
 	cor::Mat4 inverseMat4(const cor::Mat4& mat);
 	// transformationmatrix * vector4x1
 
@@ -131,6 +133,24 @@ namespace cor
 			sum += vec[i] * vec[i];
 		}
 		return std::sqrt(sum);
+	}
+
+	template<typename T, cor::usize R>
+	cor::Vector<T, R> normalize(cor::Vector<T, R> normal) {
+		auto norm = EuclidVecNorm(normal);
+		return normal / norm;
+	}
+
+	template<typename T, cor::usize  R>
+	double dot(const cor::Vector<T, R> lhs, const cor::Vector<T, R> rhs)
+	{
+		double sum = 0;
+		for (cor::usize i = 0; i < lhs.size(); i++)
+		{
+			sum += lhs[i] * rhs[i];
+		}
+
+		return sum;
 	}
 
 	template <typename T, cor::usize R>

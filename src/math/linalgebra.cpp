@@ -63,6 +63,32 @@ cor::Mat4 cor::shearMat4(cor::pair shx, cor::pair shy, cor::pair shz)
                      0, 0, 0, 1};
 }
 
+
+cor::Mat4 cor::reflectMat4(double nx, double ny, double nz, double px, double py, double pz)
+{
+    return reflectMat4(cor::Vector<double, 3>{nx, ny, nz}, cor::Vector<double, 3>{px, py, pz});
+}
+
+/*** general reflection of point 
+ * Given a normal vector of a plan and point to reflect
+ */
+cor::Mat4 cor::reflectMat4(const cor::Vector<double, 3>& normal, const cor::Vector<double, 3>& point)
+{
+    auto u_normal = normalize(normal);
+
+    //d = nx * px + ny * py + nz * pz;
+    double d = dot(u_normal, point);
+    double nx = u_normal[0];
+    double ny = u_normal[1];
+    double nz = u_normal[2];
+	
+    
+    return cor::Mat4{1-2*nx*nx, -2*nx*ny , -2*nx*nz , 2*d*nx,
+					 -2*nx*ny , 1-2*ny*ny, -2*ny*nz , 2*d*ny,
+					 -2*nx*nz , -2*ny*nz , 1-2*nz*nz, 2*d*nz,
+					 0        , 0		 , 0        , 1};
+}
+
 cor::Mat4 cor::inverseMat4(const cor::Mat4 &mat)
 {
     // error handling for non-invertible matrix
