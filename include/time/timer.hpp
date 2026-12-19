@@ -88,7 +88,7 @@ namespace cor::time
 	{
 		rep startPoint = 0;
 		rep stopPoint = 0;
-
+		rep accum = 0;
 	public:
 		OwnTimer() = default;
 
@@ -100,14 +100,22 @@ namespace cor::time
 		{
 			stopPoint = static_cast<rep>(clock::now());
 		}
-
-		double elapsedSec()
+		double lap()
+		{
+			accum += stopPoint - startPoint;
+			return elapsedTime();
+		}
+		double elapsedSec() const
 		{
 			return static_cast<double>(stopPoint - startPoint) / 1000000000.0;
 		}
-		double elapsedTime()
+		double elapsedTime() const
 		{
 			return static_cast<double>(stopPoint - startPoint) / static_cast<double>(duration);
+		}
+		double elapsedaccumulated() const
+		{
+			return static_cast<double>(accum) / static_cast<double>(duration);
 		}
 	};
 
