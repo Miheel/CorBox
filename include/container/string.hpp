@@ -65,6 +65,11 @@ namespace cor
 		// MODIFIERS
 		void pushBack(char chr);
 		String &insert(cor::usize index, cor::usize count, char chr);
+
+		String& operator+=(const String& str);
+		String& operator+=(const char ch);
+		String& operator+=(const char* ch);
+
 		void resize(cor::usize newSize);
 		void resize(cor::usize newSize, char ch);
 		constexpr void reserve(cor::usize newCap);

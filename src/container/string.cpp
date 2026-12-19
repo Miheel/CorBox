@@ -205,6 +205,30 @@ cor::String &cor::String::insert(usize index, usize count, char chr)
 	return *this;
 }
 
+cor::String& cor::String::operator+=(const String& str)
+{
+	for (auto& s : str)
+	{
+		pushBack(s);
+	}
+	return *this;
+}
+
+cor::String& cor::String::operator+=(const char ch)
+{
+	pushBack(ch);
+	return *this;
+}
+
+cor::String& cor::String::operator+=(const char* ch)
+{
+	for (auto chit = ch; *chit != '\0'; chit++)
+	{
+		pushBack(*chit);
+	}
+	return *this;
+}
+
 void cor::String::resize(usize newSize)
 {
 	resize(newSize, '\0');

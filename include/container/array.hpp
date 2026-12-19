@@ -235,7 +235,18 @@ namespace cor
 	template <class T>
 	bool operator==(const cor::Array<T> &lhs, const cor::Array<T> &rhs)
 	{
-		return lhs.getBuffer() == rhs.getBuffer();
+		if (lhs.size() != rhs.size())
+		{
+			return false;
+		}
+		for (size_t i = 0; i < lhs.size(); i++)
+		{
+			if (lhs[i] != rhs[i])
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 
 } // !namespace cor
