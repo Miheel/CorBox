@@ -99,3 +99,11 @@ CASE("Array:Capacity") {
 	REQUIRE(arr.back() == 4);
 	REQUIRE(arr.front() == 3);
 }
+
+CASE("Array:benchmarkcomp") {
+	std::vector<int> vec;
+	cor::Array<int> arr;
+	int count = 10000;
+
+}
+

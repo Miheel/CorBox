@@ -1,17 +1,17 @@
 #include "test.hpp"
 #include "sort.hpp"
 #include "array.hpp"
-#include <timer.hpp>
 #include "generator.hpp"
 #include <algorithm>
+#include <iostream>
 
 constexpr int DATA = 20000;
+size_t iterations = 10;
 
 CASE("quicksort:PivotLast") {
 	cor::Array<int> arr(DATA);
-	std::generate(arr.begin(), arr.end(), cor::Random());
 
-	BENCHMARK("quickSort", 1) {
+	BENCHMARK("QuickSort", iterations, std::generate(arr.begin(), arr.end(), cor::Random())) {
 		cor::quickSort(arr.begin(), arr.end());
 	}
 
@@ -24,9 +24,8 @@ CASE("quicksort:PivotLast") {
 
 CASE("quicksort:LomutoMedianThree") {
 	cor::Array<int> arr(DATA);
-	std::generate(arr.begin(), arr.end(), cor::Random());
 
-	BENCHMARK("quickSortLomuto", 1) {
+	BENCHMARK("quickSortLomuto", iterations, std::generate(arr.begin(), arr.end(), cor::Random())) {
 		cor::quickSortLomuto(arr.begin(), arr.end());
 	}
 
@@ -39,12 +38,11 @@ CASE("quicksort:LomutoMedianThree") {
 
 CASE("quicksort:insert hybrid") {
 	cor::Array<int> arr(DATA);
-	std::generate(arr.begin(), arr.end(), cor::Random());
 
-	BENCHMARK("QuickInsertSort", 1) {
+	BENCHMARK("QuickInsertSort", iterations, std::generate(arr.begin(), arr.end(), cor::Random())) {
 		cor::quickInsertSort(arr.begin(), arr.end());
 	}
-	
+
 	for (int i = 1; i < arr.size(); i++)
 	{
 		REQUIRE(arr[i - 1] <= arr[i]);
@@ -54,9 +52,8 @@ CASE("quicksort:insert hybrid") {
 
 CASE("instroSort") {
 	cor::Array<int> arr(DATA);
-	std::generate(arr.begin(), arr.end(), cor::Random());
 
-	BENCHMARK("introsort", 1) {
+	BENCHMARK("introsort", iterations, std::generate(arr.begin(), arr.end(), cor::Random())) {
 		cor::introSort(arr.begin(), arr.end());
 	}
 
