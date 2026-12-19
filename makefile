@@ -22,6 +22,7 @@ OBJ_MIRROR_DIRS += $(OBJ_DIR)/
 
 ##add additional includes if needed ex. -I./path/to/include/
 INCL =  $(addprefix -I,$(addsuffix / ,$(INCL_DIRS)))
+INCL_SRC =  $(addprefix -I,$(addsuffix / ,$(SRC_DIRS)))
 
 # Executable
 EXE = CorBox.exe
@@ -86,7 +87,7 @@ LDLIBS =
 LIB_C = -shared -Wl,-soname,libmean.so.1 -o libmean.so.1.0.1  calc_mean.o
 
 # Targets
-.PHONY: all debug release dbg-test rel-test run-test run clean project mirror exe tests objs help show install lib
+.PHONY: all debug release dbg-test rel-test jumbo run-test run clean project mirror exe jumboexe tests objs help show install lib
 
 all: exe
 
@@ -104,6 +105,9 @@ rel-test: tests
 
 run-test: tests
 	./$(BUILD)/$(TEST_EXE)
+
+jumbo: 
+	g++ $(INCL) $(INCL_SRC) $(SRC)/jumbo.cpp $(SRC)/Source.cpp -o program
 
 ##Running the program
 ##----------------------------------------------------------
