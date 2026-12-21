@@ -59,6 +59,21 @@ namespace cor
 	template <typename T>
 	using RemoveExtent_T = typename RemoveExtent<T>::Type;
 
+	template<class T>
+	struct RemoveConst
+	{
+		typedef T Type;
+	};
+
+	template<class T>
+	struct RemoveConst<const T>
+	{
+		typedef T Type;
+	};
+
+	template<typename T>
+	using RemoveConst_T = typename RemoveConst<T>::Type;
+
 	template <bool B, class T = void>
 	struct EnableIf
 	{
@@ -98,25 +113,51 @@ namespace cor
 	using TrueType = BoolConstant<true>;
 	using FalseType = BoolConstant<false>;
 
-	template <class T>
+
+	template<class T, class U>
+	struct IsSame :FalseType
+	{
+	};
+
+	template<class T>
+	struct IsSame<T, T> :TrueType
+	{
+	};
+	
+	template< class T, class U>
+	inline constexpr bool IsSame_v = IsSame<T, U>::value;
+
+	template<class T>
 	struct IsIntegral
-		: FalseType
-	{
-	};
-	template <>
-	struct IsIntegral<int>
-		: TrueType
-	{
-	};
-	template <>
-	struct IsIntegral<long long>
-		: TrueType
+		: BoolConstant<IsSame_v<bool, RemoveConst_T<T>>  \
+		|| IsSame_v<char, RemoveConst_T<T>>			  \
+		|| IsSame_v<signed char, RemoveConst_T<T>>		  \
+		|| IsSame_v<unsigned char, RemoveConst_T<T>>	  \
+		|| IsSame_v<short int, RemoveConst_T<T>>		  \
+		|| IsSame_v<unsigned short int, RemoveConst_T<T>>\
+		|| IsSame_v<int, RemoveConst_T<T>>				  \
+		|| IsSame_v<unsigned int, RemoveConst_T<T>>	  \
+		|| IsSame_v<long int, RemoveConst_T<T>>		  \
+		|| IsSame_v<unsigned long int, RemoveConst_T<T>> \
+		|| IsSame_v<long long int, RemoveConst_T<T>>	  \
+		|| IsSame_v<unsigned long long int, RemoveConst_T<T>>>
 	{
 	};
 
 	template <class T>
 	inline constexpr bool IsIntegral_v = IsIntegral<T>::value;
 
+	template<class T>
+	struct IsFloating
+		: BoolConstant<IsSame_v<float, RemoveConst_T<T>> \
+		|| IsSame_v<double, RemoveConst_T<T>>			 \
+		|| IsSame_v<long double, RemoveConst_T<T>>>
+	{
+	};
+
+	template <class T>
+	inline constexpr bool IsFloating_v = IsFloating<T>::value;
+	
 	template <class T>
 	struct IsArray : FalseType
 	{
@@ -159,13 +200,13 @@ namespace cor
 	inline constexpr bool IsPtr_V = IsPointer<T>::value;
 
 	template <class T, class... Types>
-	struct is_present
+	struct IsPresent
 	{
-		inline static constexpr bool value = (std::is_same_v<T, Types> || ...);
+		inline static constexpr bool value = (cor::IsSame_v<T, Types> || ...);
 	};
 
 	template <class T, class... Types>
-	inline constexpr bool is_present_v = is_present<T, Types...>::value;
+	inline constexpr bool IsPresent_v = IsPresent<T, Types...>::value;
 
 	template <class T, class... Rest>
 	struct index_of
